@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <g>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#7c5cff"/>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#22d3ee" transform="rotate(60)"/>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#ff5ca8" transform="rotate(120)"/>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#22d3ee" transform="rotate(180)"/>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#7c5cff" transform="rotate(240)"/>
+    <path d="M0 -6 L22 -44 L-22 -44 Z" fill="#ff5ca8" transform="rotate(300)"/>
+  </g>
+</svg>

@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Plain CSS variables so light/dark and the accent themes can
+   switch at runtime (via data-theme / data-accent on <html>); @theme exposes
+   them to Tailwind as bg-surface, text-muted, border-line, text-a2 and so on.
+--------------------------------------------------------------------------- */
+:root {
+  --bg: #07070b;
+  --bg-2: #0d0d14;
+  --surface: #14141d;
+  --surface-2: #1d1d2a;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --text: #f3f2f8;
+  --muted: #a09fb2;
+  --faint: #6f6e82;
+  --a1: #7c5cff;
+  --a2: #22d3ee;
+  --a3: #ff5ca8;
+  --on-accent: #ffffff;
+  --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #f5f4f9;
+  --bg-2: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ecebf3;
+  --line: rgba(15, 14, 40, 0.09);
+  --line-2: rgba(15, 14, 40, 0.2);
+  --text: #13121c;
+  --muted: #5a596c;
+  --faint: #8b8a9c;
+  --shadow: 0 24px 50px -24px rgba(30, 20, 80, 0.35);
+  color-scheme: light;
+}
+[data-accent='ember'] { --a1: #ff6b35; --a2: #ffb020; --a3: #ff3d71; }
+[data-accent='aurora'] { --a1: #00b87a; --a2: #2aa8e8; --a3: #9b7bf5; }
+[data-accent='mono'] { --a1: #e8e8f0; --a2: #a09fb2; --a3: #ffffff; --on-accent: #111; }
+[data-theme='light'][data-accent='mono'] { --a1: #13121c; --a2: #5a596c; --a3: #000000; --on-accent: #fff; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-a1: var(--a1);
+  --color-a2: var(--a2);
+  --color-a3: var(--a3);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-manrope), 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-syne), 'Segoe UI', system-ui, sans-serif;
+  --shadow-soft: var(--shadow);
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-card: 18px;
+  --animate-rise: k-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-up: k-fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-menu: k-menu 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The signature gradient. */
+@utility bg-prism {
+  background-image: linear-gradient(120deg, var(--a1), var(--a2) 55%, var(--a3));
+}
+@utility text-prism {
+  background-image: linear-gradient(120deg, var(--a1), var(--a2) 55%, var(--a3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s, color 0.4s;
+  }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--a2); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: color-mix(in srgb, var(--a1) 45%, transparent); }
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes
+--------------------------------------------------------------------------- */
+@keyframes k-rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes k-fade-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes k-menu { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes k-sweep { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@keyframes k-spin { to { transform: rotate(360deg); } }
+@keyframes k-shard-pulse { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.35; scale: 0.72; } }
+@keyframes k-wall-in { from { opacity: 0; transform: rotateX(62deg) rotateZ(-30deg) translate3d(0, 140px, -300px); } }
+@keyframes k-wall-drift { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 9px)); } }
+@keyframes k-route { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes k-toast { from { opacity: 0; transform: translateY(16px) scale(0.94); } }
+@keyframes k-modal-bg { from { opacity: 0; } }
+@keyframes k-modal-in { from { opacity: 0; transform: translateY(46px) scale(0.97); } }
+@keyframes k-canvas-in { from { opacity: 0; transform: scale(0.96) translateY(10px); } }
+@keyframes k-intro-shard { from { opacity: 0; translate: 0 -70px; scale: 0.2; } }
+@keyframes k-intro-spin { from { transform: rotate(-200deg) scale(0.6); } }
+@keyframes k-intro-letter { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; } }
+@keyframes k-intro-out { to { clip-path: circle(0% at 50% 46%); opacity: 0.6; visibility: hidden; } }
+
+/* ---------------------------------------------------------------------------
+   The handful of effects that need real CSS (multi-layer gradients, 3D,
+   pseudo-elements, state chains). Everything else is Tailwind in the JSX.
+--------------------------------------------------------------------------- */
+@layer components {
+  /* Kaleido mark + loaders */
+  .k-shard { fill: var(--a1); transform-box: view-box; transform-origin: 0 0; }
+  .k-shard:nth-child(2n) { fill: var(--a2); }
+  .k-shard:nth-child(3n) { fill: var(--a3); }
+  .k-logo.is-spinning { animation: k-spin 2.4s linear infinite; }
+  .k-logo.is-spinning .k-shard { animation: k-shard-pulse 1.2s var(--ease-soft) infinite; animation-delay: calc(var(--i) * 0.1s); }
+
+  /* Light sweeping across empty tiles while they load */
+  .k-sweep { position: relative; overflow: hidden; }
+  .k-sweep::after {
+    content: ''; position: absolute; inset: -40%; pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--a2) 22%, transparent) 48%, color-mix(in srgb, var(--a3) 22%, transparent) 52%, transparent 58%);
+    animation: k-sweep 1.8s linear infinite;
+  }
+
+  /* Wallpaper card: 3D tilt, cursor glare, blur-up reveal */
+  .k-card {
+    --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%;
+    transition: transform 0.5s var(--ease-soft), box-shadow 0.4s var(--ease-soft);
+    animation: k-rise 0.7s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms);
+  }
+  /* 3D only while hovered: keeping hundreds of cards permanently 3D exhausts GPU memory on long pages. */
+  .k-card:hover { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); box-shadow: var(--shadow); transition-duration: 0.12s, 0.4s; z-index: 2; }
+  .k-card .k-card-img { opacity: 0; filter: blur(18px) saturate(1.4); transform: scale(1.12); transition: opacity 0.7s var(--ease-soft), filter 0.9s var(--ease-soft), transform 1.1s var(--ease-soft); }
+  .k-card.is-loaded .k-card-img { opacity: 1; filter: none; transform: scale(1.001); }
+  .k-card.is-loaded:hover .k-card-img { transform: scale(1.06); }
+  .k-card .k-card-palette { transition: opacity 0.9s var(--ease-soft); }
+  .k-card.is-loaded .k-card-palette { opacity: 0; }
+  .k-card.is-loaded .k-card-palette::after { animation: none; }
+  .k-card-glare { background: radial-gradient(420px circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.22), transparent 55%); mix-blend-mode: soft-light; }
+  .k-card:hover .k-card-glare { opacity: 1; }
+  .k-card:hover .k-card-like, .k-card-like.is-on, .k-card-like:focus-visible { opacity: 1; scale: none; }
+  .k-card:hover .k-card-info, .k-card:focus-visible .k-card-info { opacity: 1; translate: none; }
+  @media (hover: none) {
+    .k-card-like { opacity: 1 !important; scale: none !important; }
+    .k-card-info { display: none !important; }
+  }
+
+  /* Fade-in for any image that should not pop */
+  .k-fade { opacity: 0; transition: opacity 0.9s var(--ease-soft), transform 1.2s var(--ease-soft); }
+  .k-fade.is-in { opacity: 1; }
+
+  /* Hero: a drifting wall of wallpapers, tilted in 3D */
+  .hero-wall-plane { transform: rotateX(48deg) rotateZ(-24deg) translateZ(0); transform-origin: 60% 40%; transform-style: preserve-3d; animation: k-wall-in 1.8s var(--ease-soft) both; }
+  .hero-wall-col { animation: k-wall-drift linear infinite; }
+  .hero-fade {
+    background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 34%, color-mix(in srgb, var(--bg) 20%, transparent) 70%, transparent),
+      linear-gradient(0deg, var(--bg) 0%, transparent 28%, transparent 78%, color-mix(in srgb, var(--bg) 85%, transparent) 100%);
+  }
+  @media (max-width: 760px) {
+    .hero-fade { background: linear-gradient(0deg, var(--bg) 8%, color-mix(in srgb, var(--bg) 70%, transparent) 55%, color-mix(in srgb, var(--bg) 82%, transparent)); }
+  }
+
+  /* First-visit intro: shards fly in, then the page irises open */
+  .intro { clip-path: circle(150% at 50% 46%); animation: k-intro-out 0.7s var(--ease-soft) 1.4s forwards; }
+  .intro-mark { animation: k-intro-spin 1.5s var(--ease-soft) both; }
+  .intro-mark .k-shard { animation: k-intro-shard 1.1s var(--ease-soft) both; animation-delay: calc(var(--i) * 0.07s); }
+  .intro-word span { opacity: 0; animation: k-intro-letter 0.5s var(--ease-soft) forwards; }
+  [data-intro='seen'] .intro { display: none; }
+
+  /* Wallpaper preview: blurred thumbnail first, full quality fades in over it */
+  .progressive-low { filter: blur(22px) saturate(1.3); transform: scale(1.15); transition: opacity 0.8s 0.3s; }
+  .progressive-high { opacity: 0; transition: opacity 0.8s var(--ease-soft); }
+  .progressive.is-ready .progressive-high { opacity: 1; }
+  .progressive.is-ready .progressive-low { opacity: 0; }
+
+  /* Device mock-ups on the wallpaper page */
+  .mock-desktop .mock-screen { border: 9px solid #17171c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), var(--shadow); }
+  .mock-stand { background: linear-gradient(#2a2a33, #15151a); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+  .mock-phone .mock-screen { border: 9px solid #17171c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), var(--shadow); }
+  .mock-phone .mock-screen::before { content: ''; position: absolute; z-index: 3; top: 10px; left: 50%; translate: -50% 0; width: 28%; height: 22px; border-radius: 999px; background: #000; }
+  .mock-tablet .mock-screen { border: 12px solid #17171c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), var(--shadow); }
+
+  .detail-glow::before { content: ''; position: absolute; inset: -20%; z-index: -1; background: radial-gradient(50% 50% at 50% 55%, var(--glow), transparent 70%); opacity: 0.35; filter: blur(40px); }
+
+  .daily-shade::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(75deg, rgba(5, 5, 10, 0.86) 0%, rgba(5, 5, 10, 0.45) 45%, transparent 75%); }
+  .tile-shade::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 35%, rgba(4, 4, 10, 0.85)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .intro { display: none; }
+}
