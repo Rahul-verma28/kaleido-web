@@ -5,11 +5,14 @@ import sharp from 'sharp';
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { DATA_DIR } from './db.js';
+import { DATA_DIR, ON_SERVERLESS } from './db.js';
 
 const ORIG_DIR = resolve(DATA_DIR, 'cache/original');
 const SIZED_DIR = resolve(DATA_DIR, 'cache/sized');
-const CACHE_LIMIT_BYTES = Number(process.env.KALEIDO_CACHE_GB || 3) * 1024 ** 3;
+// Serverless /tmp is small (about 512 MB) and short-lived; the CDN does the real caching there.
+const CACHE_LIMIT_BYTES = Number(process.env.KALEIDO_CACHE_GB || (ON_SERVERLESS ? 0.35 : 3)) * 1024 ** 3;
+// Vercel functions can't return a body larger than 4.5 MB.
+export const MAX_RESPONSE_BYTES = ON_SERVERLESS ? 4.3 * 1024 * 1024 : Infinity;
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 type Row = { id: string; source: string; full_url: string; thumb_url: string; file_type: string | null; width: number; height: number; ratio: number };
@@ -73,9 +76,13 @@ export async function renderImage(row: Row, opts: { w?: number; h?: number; fmt?
     // A cover-crop to w×h needs a source at least this wide.
     const needWidth = Math.ceil(Math.max(w, h * row.ratio));
     const original = await fetchOriginal(row, scaledSource(row, needWidth));
-    const img = sharp(original).rotate().resize(w, h, { fit: 'cover', position: sharp.strategy.attention });
     const tmp = `${file}.${process.pid}.part`;
-    await (format === 'webp' ? img.webp({ quality: 82 }) : img.jpeg({ quality: 92, mozjpeg: true })).toFile(tmp);
+    // Step the quality down only if the result would be too big to send (serverless limit).
+    for (const quality of format === 'webp' ? [82, 74, 66] : [92, 85, 78, 70]) {
+      const img = sharp(original).rotate().resize(w, h, { fit: 'cover', position: sharp.strategy.attention });
+      const info = await (format === 'webp' ? img.webp({ quality }) : img.jpeg({ quality, mozjpeg: true })).toFile(tmp);
+      if (info.size <= MAX_RESPONSE_BYTES) break;
+    }
     await rename(tmp, file);
   }
   return { file, type: format === 'webp' ? 'image/webp' : 'image/jpeg', width: w, height: h };

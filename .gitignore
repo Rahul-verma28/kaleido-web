@@ -1,0 +1,9 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.vercel
+# The live library and image cache stay local; library/kaleido.db (the snapshot) is committed.
+data/
+*.log

@@ -9,7 +9,8 @@
     "start": "next start -p 4000",
     "typecheck": "tsc --noEmit",
     "scrape": "node scripts/scrape.js",
-    "scrape:enrich": "node scripts/scrape.js --enrich-only --enrich 400"
+    "scrape:enrich": "node scripts/scrape.js --enrich-only --enrich 400",
+    "snapshot": "node scripts/snapshot.js"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -25,5 +26,8 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "sharp": "^0.34.5"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

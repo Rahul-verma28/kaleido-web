@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['sharp'],
   // The library lives on a volume next to the server, never inside the build.
   outputFileTracingExcludes: { '*': ['./data/**', './scripts/**'] },
+  // On serverless hosts the read-only library snapshot ships with every server route.
+  outputFileTracingIncludes: { '/*': ['./library/kaleido.db'], '/**': ['./library/kaleido.db'] },
   async headers() {
     return [
       {

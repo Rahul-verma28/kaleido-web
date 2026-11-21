@@ -1,0 +1,23 @@
+# docker compose up -d --build      → Kaleido on http://localhost:4000
+services:
+  kaleido:
+    build:
+      context: .
+    image: kaleido:latest
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      # Your public address — used for canonical links, the sitemap and social previews.
+      SITE_URL: ${SITE_URL:-http://localhost:4000}
+      # Disk cap for downloaded/resized images.
+      KALEIDO_CACHE_GB: ${KALEIDO_CACHE_GB:-3}
+      # Optional collector keys (see site/.env.example)
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY:-}
+      WALLHAVEN_API_KEY: ${WALLHAVEN_API_KEY:-}
+    volumes:
+      - kaleido-data:/data
+
+volumes:
+  kaleido-data:

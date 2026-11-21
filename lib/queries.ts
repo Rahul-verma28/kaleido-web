@@ -1,7 +1,7 @@
 // Every read of the wallpaper library. Server components call these directly;
 // the /api route handlers wrap them for the desktop and Android apps.
 import 'server-only';
-import { getDb } from './db.js';
+import { getDb, READ_ONLY } from './db.js';
 import { CATEGORIES, CATEGORY_BY_SLUG, COLORS, DEVICES, RESOLUTIONS } from './catalog.js';
 import type { Featured, ListParams, ListResult, Meta, Suggestion, Wallpaper, WallpaperDetail } from './types';
 
@@ -140,6 +140,8 @@ export function getWallpaperRow(id: string) {
 }
 
 export function countDownload(id: string) {
+  // The serverless snapshot is read-only, so downloads aren't counted there.
+  if (READ_ONLY) return;
   getDb().prepare('UPDATE wallpapers SET downloads = downloads + 1 WHERE id = ?').run(id);
 }
 
