@@ -9,6 +9,18 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: { '*': ['./data/**', './scripts/**'] },
   // On serverless hosts the read-only library snapshot ships with every server route.
   outputFileTracingIncludes: { '/*': ['./library/kaleido.db'], '/**': ['./library/kaleido.db'] },
+  // Pages on the old vercel.app address move to the custom domain. The API stays reachable there,
+  // because app builds already in people's hands still call it.
+  async redirects() {
+    return [
+      {
+        source: '/:path((?!api/).*)',
+        has: [{ type: 'host', value: 'kaleido-web-nine.vercel.app' }],
+        destination: 'https://kaleido.renvix.tech/:path',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
