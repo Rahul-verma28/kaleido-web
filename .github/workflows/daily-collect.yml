@@ -1,0 +1,64 @@
+# Grows the wallpaper library every day, then publishes it.
+#
+# 1. Starts from the library that is live now (library/kaleido.db).
+# 2. Runs the collector in daily mode: for every theme, two rotating searches (a page deeper each
+#    time they come round) plus Wallhaven's top picks of the week, then fetches real tags for
+#    up to 250 wallpapers.
+# 3. Writes a new snapshot and commits it. Vercel redeploys the website on that push.
+#
+# Run it by hand from the Actions tab ("Run workflow"). Optional repository secrets:
+# PEXELS_API_KEY, UNSPLASH_ACCESS_KEY, WALLHAVEN_API_KEY — add them under
+# Settings → Secrets and variables → Actions and those sources switch on automatically.
+name: Daily wallpaper collection
+
+on:
+  schedule:
+    - cron: '30 21 * * *' # 21:30 UTC = 03:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Start from the published library
+        run: npm run library:pull
+
+      - name: Collect new wallpapers
+        run: node scripts/scrape.js --daily --enrich 250
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          WALLHAVEN_API_KEY: ${{ secrets.WALLHAVEN_API_KEY }}
+
+      - name: Write the snapshot
+        run: npm run snapshot
+
+      - name: Publish
+        run: |
+          if git diff --quiet -- library/kaleido.db; then
+            echo "Nothing new today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/kaleido.db
+          git commit -m "Library: daily update $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main

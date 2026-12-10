@@ -26,8 +26,10 @@ const DEVICE_ICONS: Record<string, string> = { desktop: 'monitor', mobile: 'phon
  * Search + filters + endless grid. Used by /explore, /category/[slug] and /tag/[tag]:
  * the path decides the theme or tag, the query string holds everything else.
  */
-export function ExploreView({ meta, initial, fixed, seed, title, blurb }: {
+export function ExploreView({ meta, initial, fixed, seed, title, blurb, intro }: {
   meta: Meta; initial: ListResult; fixed: { category?: string; tag?: string }; seed: number; title: string; blurb?: string;
+  /** A sentence or two describing the page, for readers and search engines. */
+  intro?: string;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -78,6 +80,7 @@ export function ExploreView({ meta, initial, fixed, seed, title, blurb }: {
       <div className="mb-[26px] grid gap-1.5">
         <h1 className={cx(pageTitle, 'capitalize')}>{heading}</h1>
         <p className="text-muted">{countText}{sub ? ` · ${sub}` : ''}</p>
+        {intro && <p className="max-w-[72ch] text-[15px] leading-relaxed text-muted">{intro}</p>}
       </div>
 
       <div className="sticky top-[60px] z-40 mb-[18px] grid gap-3 bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] py-3.5 backdrop-blur-[18px] md:top-[68px]">

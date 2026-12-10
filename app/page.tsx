@@ -6,7 +6,7 @@ import { DownloadButton, HeroWall, HomeFeed } from '@/components/HomeParts';
 import { Icon } from '@/components/Icon';
 import { SearchBox } from '@/components/SearchBox';
 import { Masonry } from '@/components/WallGrid';
-import { formatCount, imageUrl, paletteBackground, resLabel } from '@/lib/client';
+import { formatCount, imageUrl, paletteBackground, resLabel, wallPath } from '@/lib/client';
 import { getFeatured, getMeta, listWallpapers } from '@/lib/queries';
 import { btnPrimary, chip, cx, eyebrow, h2, sectionHead, wrap } from '@/lib/ui';
 
@@ -102,7 +102,7 @@ export default function Home() {
               <h2 className="font-display text-[clamp(30px,4.6vw,58px)] font-bold">{daily.title}</h2>
               <p className="text-white/80">{daily.categoryName} · {daily.width} × {daily.height} · {resLabel(daily.width, daily.height)}</p>
               <div className="mt-2.5 flex flex-wrap gap-2.5">
-                <Link className={btnPrimary} href={`/w/${daily.id}`} scroll={false}>View wallpaper</Link>
+                <Link className={btnPrimary} href={wallPath(daily)} scroll={false}>View wallpaper</Link>
                 <DownloadButton id={daily.id} />
               </div>
             </div>

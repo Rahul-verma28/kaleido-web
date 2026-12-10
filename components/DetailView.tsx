@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { downloadFile, formatBytes, formatCount, imageUrl, paletteBackground, resLabel } from '@/lib/client';
+import { downloadFile, formatBytes, formatCount, imageUrl, paletteBackground, resLabel, wallPath } from '@/lib/client';
 import { useImageLoaded, useScreenPixels } from '@/lib/hooks';
 import { favorites, toggleFavorite } from '@/lib/store';
 import { btn, btnPrimary, chip, cx, iconBtn, label, segBtn, segmented } from '@/lib/ui';
@@ -106,7 +106,7 @@ export function DetailView({ w, compact = false }: { w: WallpaperDetail; compact
     toast('Preparing your download…', 'download');
   };
   const share = async () => {
-    const url = `${location.origin}/w/${w.id}`;
+    const url = `${location.origin}${wallPath(w)}`;
     try {
       if (navigator.share) await navigator.share({ title: w.title, url });
       else { await navigator.clipboard.writeText(url); toast('Link copied'); }

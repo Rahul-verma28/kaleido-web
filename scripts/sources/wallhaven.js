@@ -57,12 +57,14 @@ export const wallhaven = {
   enabled: () => true,
   canEnrich: true,
 
-  async search(query, { orientation, page }) {
+  /** sorting: 'favorites' (all-time best) or 'toplist' (best of the past week, for daily runs). */
+  async search(query, { orientation, page, sorting = 'favorites', categories = '100' }) {
     const json = await call('/search', {
       q: query,
-      categories: '100',          // general only
+      categories,                 // '100' general, '010' anime
       purity: '100',              // SFW only
-      sorting: 'favorites',
+      sorting,
+      topRange: sorting === 'toplist' ? '1w' : undefined,
       order: 'desc',
       ratios: orientation === 'portrait' ? 'portrait' : 'landscape',
       atleast: orientation === 'portrait' ? '1080x1920' : '1920x1080',

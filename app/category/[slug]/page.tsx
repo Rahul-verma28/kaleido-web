@@ -4,6 +4,7 @@ import { ExploreView } from '@/components/ExploreView';
 import { imageUrl } from '@/lib/client';
 import { loadExplore } from '@/lib/explore';
 import { getMeta } from '@/lib/queries';
+import { collectionJsonLd, landingIntro } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,5 +27,11 @@ export default async function CategoryPage({ params, searchParams }: PageProps<'
   const { meta, initial, seed, q } = loadExplore(await searchParams, { category: slug });
   const cat = meta.categories.find((c) => c.slug === slug);
   if (!cat) notFound();
-  return <ExploreView meta={meta} initial={initial} fixed={{ category: slug }} seed={seed} title={q ? `“${q}” in ${cat.name}` : cat.name} blurb={cat.blurb} />;
+  const intro = landingIntro(cat.name, cat.count);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: collectionJsonLd(cat.name, `/category/${slug}`, intro) }} />
+      <ExploreView meta={meta} initial={initial} fixed={{ category: slug }} seed={seed} title={q ? `“${q}” in ${cat.name}` : `${cat.name} wallpapers`} blurb={cat.blurb} intro={q ? undefined : intro} />
+    </>
+  );
 }

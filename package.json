@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "scrape": "node scripts/scrape.js",
     "scrape:enrich": "node scripts/scrape.js --enrich-only --enrich 400",
-    "snapshot": "node scripts/snapshot.js"
+    "snapshot": "node scripts/snapshot.js",
+    "scrape:daily": "node scripts/scrape.js --daily --enrich 250",
+    "library:pull": "node scripts/pull-library.js"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

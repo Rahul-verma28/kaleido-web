@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { memo, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import { cardRatio, paletteBackground, resLabel } from '@/lib/client';
+import { cardRatio, paletteBackground, resLabel, wallPath } from '@/lib/client';
 import { useImageLoaded } from '@/lib/hooks';
 import { favorites, toggleFavorite } from '@/lib/store';
 import { cx } from '@/lib/ui';
@@ -31,7 +31,7 @@ export const WallCard = memo(function WallCard({ wallpaper: w, index = 0 }: { wa
   const onLike = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(w.id); };
 
   return (
-    <Link ref={el} href={`/w/${w.id}`} scroll={false} onPointerMove={onMove} onPointerLeave={onLeave}
+    <Link ref={el} href={wallPath(w)} scroll={false} onPointerMove={onMove} onPointerLeave={onLeave}
       className={cx('k-card relative isolate block w-full overflow-hidden rounded-card bg-surface', img.loaded && 'is-loaded')}
       style={{ aspectRatio: String(cardRatio(w)), ['--delay' as string]: `${Math.min(index % 12, 11) * 45}ms` } as CSSProperties}>
       <span className="k-card-palette k-sweep absolute inset-0 z-0" style={{ background: paletteBackground(w.colors) }} />

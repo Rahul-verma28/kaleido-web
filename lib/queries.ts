@@ -217,7 +217,8 @@ export function randomWallpaper(device?: string, licensed = false): Wallpaper | 
 
 /** Every wallpaper id + date, for the sitemap. */
 export function allWallpaperIds() {
-  return getDb().prepare('SELECT id, COALESCE(added_at, created_at) AS at FROM wallpapers').all() as { id: string; at: string }[];
+  return getDb().prepare('SELECT id, title, width, height, COALESCE(added_at, created_at) AS at FROM wallpapers ORDER BY rowid').all() as
+    { id: string; title: string; width: number; height: number; at: string }[];
 }
 
 export function popularTags(limit = 200) {

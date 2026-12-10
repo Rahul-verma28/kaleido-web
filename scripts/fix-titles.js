@@ -12,7 +12,7 @@ for (const row of rows) {
   // Undo the wrong capital after an accented letter (ü, é, ß…), then strip file-name noise.
   const unbroken = row.title.replace(/(\p{Ll})(\p{Lu})/gu, (m, a, b) => (/[^\x00-\x7F]/.test(a) ? a + b.toLowerCase() : m));
   const next = titleCase(cleanTitle(unbroken)).slice(0, 80);
-  if (next.length > 2 && next !== row.title) {
+  if (next.length > 3 && next !== row.title) {
     update.run(next, row.id);
     reindex(db, { ...row, title: next });
     changed++;

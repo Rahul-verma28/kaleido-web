@@ -76,15 +76,43 @@ export function derivedTags({ width, height, colors, category, query }) {
 
 // Capitalise the first letter of each word. Word starts are found by whitespace or punctuation,
 // not \b, because \b treats accented letters (ü, é…) as word breaks: "Dülmen" must not become "DüLmen".
-export const titleCase = (s) => s.replace(/(^|[\s(\-–/"'])(\p{Ll})/gu, (m, pre, c) => pre + c.toUpperCase());
+export const titleCase = (s) => s
+  .replace(/(^|[\s(\-–/"])(\p{Ll})/gu, (m, pre, c) => pre + c.toUpperCase())
+  .replace(/(\p{L})'(\p{Lu})(?=\s|$|[),.-])/gu, (m, a, b) => `${a}'${b.toLowerCase()}`); // Grant'S -> Grant's
 
-/** Strip camera/file-name noise from a photo title: "Lake -- 2026 -- 0837", "Peak DSC_0042", "IMG 1234". */
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec';
+const MONTH_YEAR = new RegExp(`\\b(${MONTHS})\\.?,?\\s+(19|20)\\d{2}\\b|\\b(19|20)\\d{2},?\\s+(${MONTHS})\\b`, 'gi');
+
+/**
+ * Strip camera, file-name and archive noise from a photo title:
+ * "022 Grant's Gazelle … Photo By Giles Laurent" -> "Grant's Gazelle …",
+ * "Citrus Flower 2019-06-13 09-54-06 (C)-PSD" -> "Citrus Flower", "Lake -- 2026 -- 0837" -> "Lake".
+ */
 export function cleanTitle(s) {
-  return String(s)
+  const t = String(s)
     .replace(/\s+--\s+.*$/, '')
-    .replace(/\s*[-–,(]?\s*\b(DSC|IMG|PXL|P\d{6,}|DJI)[\s_-]*\d+.*$/i, '')
-    .replace(/\s*[-–,]\s*\d{4}[-_.]\d{2}([-_.]\d{2})?.*$/, '')
-    .replace(/\s+\d{5,}.*$/, '')
+    .replace(/\s*[-–,(]?\s*\b(DSC|IMG|PXL|DJI)[\s_-]*\d+.*$/i, '')
+    .replace(/\bP\d{6,}\b/g, ' ')
+    .replace(/[\s,–-]+photo(graph)?\s+by\s+\p{Lu}.*$/iu, '') // "… Photo By Giles Laurent"
+    .replace(/(?<=\d)\s+[Bb]y\s+\p{Lu}.*$/u, '') // "… September 2025 By Tisha Mukherjee 06" (not "Stand By Me")
+    .replace(/\((cropped|crop|c|edit|edited|retouched|actm\.?|[A-Z](\.[A-Z])+\.?|\d+)\)(-psd)?/gi, ' ')
+    .replace(/\b\d{1,4}[-_.]\d{1,2}[-_.]\d{1,4}\b(\s+\d{1,2}[-_.:]\d{2}([-_.:]\d{2})?)?/g, ' ') // dates and times
+    .replace(MONTH_YEAR, ' ')
+    .replace(/\b(19|20)\d{2}[-_.]\d{1,2}\b/g, ' ') // "2012-04"
+    .replace(/\b\d{1,2}[-_.](19|20)\d{2}\b/g, ' ') // "05-2017"
+    .replace(/\b(19|20)\d{2}\b/g, ' ') // bare years
+    .replace(/[-_]\d{5,}\b|\b\d{5,}\b/g, ' ') // long number runs and -20190809 stamps
+    .replace(/-[A-Z]{2,3}-?(?=\s|$)/g, ' ') // "-RM-"
+    .replace(/^(\s*\d{1,4}[\s\-_.]+)+(?=\p{L})/u, '') // leading index "022 ", "004 05 14 "
+    .replace(/(\s+[A-Z]?\d{1,3})+\s*$/u, ''); // trailing "01", "010", "G1"
+  return t
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/(\s*[-–_,.])+\s*$/, '') // dangling separators at the end
+    .replace(/^[\s\-–_,.]+/, '')
+    .replace(/\s+([,)])/g, '$1')
+    .replace(/,\)/g, ')')
+    .replace(/([-_]\s*){2,}/g, '-')
+    .replace(/\s*,(\s*,)+/g, ',')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

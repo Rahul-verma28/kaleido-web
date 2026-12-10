@@ -128,3 +128,25 @@ The image cache doesn't need backing up — it refills itself from the sources.
 
 Possible, but two parts must move off the local disk first: the database to hosted Postgres (for example Neon) and the image
 cache to object storage (for example Cloudflare R2). That's a code change, not just configuration.
+
+## Daily library updates (GitHub Actions)
+
+`.github/workflows/daily-collect.yml` runs every day at 03:00 India time (21:30 UTC):
+it starts from `library/kaleido.db`, runs `node scripts/scrape.js --daily --enrich 250`, writes a new
+snapshot and commits it. Vercel redeploys on that push. Run it by hand from the repository's
+**Actions → Daily wallpaper collection → Run workflow**.
+
+Optional repository secrets (Settings → Secrets and variables → Actions): `PEXELS_API_KEY`,
+`UNSPLASH_ACCESS_KEY`, `WALLHAVEN_API_KEY`. Each source switches on when its key is present.
+
+Collecting on your own computer as well? Pull first so you don't overwrite what the daily job added:
+
+```bash
+git pull
+npm run library:pull      # copies library/kaleido.db over data/kaleido.db (backup kept)
+npm run scrape -- --category superheroes --pages 3
+npm run snapshot && git add library/kaleido.db && git commit -m "Library update" && git push
+```
+
+The snapshot grows about 2 MB per 1,000 wallpapers. GitHub refuses files over 100 MB, so around
+45,000 wallpapers the library has to move to Git LFS or a hosted database.

@@ -11,6 +11,8 @@
 //   node scripts/scrape.js --photos-only          only real-world photography searches
 //   node scripts/scrape.js --start-page 2 --pages 3   skip pages you already collected
 //   node scripts/scrape.js --query "liquid chrome" --category 3d    one custom search
+//   node scripts/scrape.js --daily                 the scheduled run: for every theme, one rotating search
+//                                                   (a deeper page each day) plus this week's top picks
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +41,8 @@ const enrichCount = Number(opt('enrich', 0));
 const onlySource = opt('source', null);
 const onlyCats = opt('category', null)?.split(',');
 const customQuery = opt('query', null);
+const daily = flag('daily');
+const DAY = Math.floor(Date.now() / 86400000);
 
 const ALL_SOURCES = [wallhaven, wikimedia, pexels, unsplash];
 const sources = ALL_SOURCES.filter((s) => s.enabled() && (!onlySource || s.name === onlySource));
@@ -77,6 +81,25 @@ function queriesFor(source, category) {
   if (source.plainQueries) return category.photoQueries || (source.photoOnly ? [] : category.queries.filter((q) => !q.startsWith('+')));
   const all = [...category.queries, ...(category.queries2 || [])];
   return photosOnly ? all.filter((q) => q.startsWith('+')) : all;
+}
+
+/**
+ * Which searches to run for one theme. Normal runs: every query, pages start-page..pages.
+ * Daily runs: two queries picked by the date (so every query comes round), each one page deeper
+ * than the last time it ran, plus the past week's top picks for the first of them.
+ */
+function searchPlan(source, category) {
+  const queries = queriesFor(source, category);
+  if (!daily) return queries.map((query) => ({ query, first: startPage, last: pages * (category.weight || 1) }));
+  if (!queries.length) return [];
+  const picks = [...new Set([queries[DAY % queries.length], queries[(DAY + 1) % queries.length]])];
+  const plan = picks.map((query, i) => {
+    const round = Math.floor((DAY + i) / queries.length); // how many times this query has run before
+    const page = 1 + (round % 25);
+    return { query, first: page, last: page };
+  });
+  if (source.name === 'wallhaven') plan.push({ query: picks[0], first: 1, last: 1, sorting: 'toplist' });
+  return plan;
 }
 
 async function save(item, searchCategory, query, photo) {
@@ -120,17 +143,16 @@ async function save(item, searchCategory, query, photo) {
 
 async function collect() {
   if (!sources.length) { console.log('No sources enabled.'); return; }
-  console.log(`Sources: ${sources.map((s) => s.name).join(', ')}  ·  ${categories.length} categories  ·  pages ${startPage}-${pages} per search${photosOnly ? " (photos only)" : ""}\n`);
+  console.log(`Sources: ${sources.map((s) => s.name).join(', ')}  ·  ${categories.length} categories  ·  ${daily ? 'daily run' : `pages ${startPage}-${pages} per search`}${photosOnly ? " (photos only)" : ""}\n`);
   for (const category of categories) {
     const before = stats.added;
     for (const source of sources) {
-      for (const query of queriesFor(source, category)) {
+      for (const { query, first, last, sorting } of searchPlan(source, category)) {
         const photo = isPhotoQuery(source, query);
         for (const orientation of ['landscape', 'portrait']) {
-          const want = pages * (category.weight || 1);
-          for (let page = startPage; page <= want; page++) {
+          for (let page = first; page <= last; page++) {
             try {
-              const items = await source.search(query, { orientation, page });
+              const items = await source.search(query, { orientation, page, sorting, categories: category.wallhavenCategories });
               // Sample missing palettes six at a time, then store.
               const bare = items.filter((it) => it.colors.length < 3 && !getRow.get(`${it.source}-${it.sourceId}`));
               for (let i = 0; i < bare.length; i += 6) {

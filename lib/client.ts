@@ -34,6 +34,25 @@ export function imageUrl(id: string, opts: { w?: number; h?: number; dl?: boolea
   return `/api/wallpapers/${encodeURIComponent(id)}/image${query ? `?${query}` : ''}`;
 }
 
+const slugify = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/**
+ * Wallpaper page address with the words people search for in it:
+ * /w/crimson-spider-man-4k-wallpaper--wallhaven-96w8e8. Only the part after "--" is the id.
+ */
+export function wallPath(w: { id: string; title: string; width: number; height: number }) {
+  const slug = slugify(`${w.title} ${resLabel(w.width, w.height)} wallpaper`).slice(0, 72).replace(/-+$/, '');
+  return `/w/${slug}--${w.id}`;
+}
+
+/** The wallpaper id inside a /w/[id] segment (keyword URL or the old bare id). */
+export function idFromParam(param: string) {
+  const s = decodeURIComponent(param);
+  const i = s.lastIndexOf('--');
+  return i >= 0 ? s.slice(i + 2) : s;
+}
+
 export function resLabel(w: number, h: number) {
   const px = w * h;
   if (px >= 7680 * 4320) return '8K';
