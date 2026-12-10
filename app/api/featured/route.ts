@@ -1,7 +1,7 @@
-import { getFeatured } from '@/lib/queries';
+import { getFeatured, wantsLicensed } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return Response.json(getFeatured());
+export function GET(req: Request) {
+  return Response.json(getFeatured(wantsLicensed(req)));
 }

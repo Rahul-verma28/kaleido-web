@@ -26,6 +26,8 @@ export type WallpaperDetail = Wallpaper & { related: Wallpaper[] };
 export type ListParams = {
   q?: string; category?: string; style?: string; device?: string; color?: string; tag?: string; res?: string;
   sort?: string; seed?: number; ids?: string; limit?: number; page?: number;
+  /** Only freely licensed photos (the Google Play build of the app asks for this). */
+  licensed?: boolean;
 };
 export type ListResult = { total: number; page: number; limit: number; hasMore: boolean; items: Wallpaper[] };
 export type Category = { slug: string; name: string; blurb: string; photo: boolean; count: number; covers: Wallpaper[] };
