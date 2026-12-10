@@ -19,7 +19,8 @@ type Row = { id: string; source: string; full_url: string; thumb_url: string; fi
 
 // Wikimedia serves ready-made scaled copies at these widths. For previews and normal screen sizes
 // starting from one of those is much faster than downloading a 30–60 MB camera original.
-const COMMONS_WIDTHS = [1280, 1920, 2560, 3840];
+// Only its standard sizes work: other widths (2560, for one) answer 400.
+const COMMONS_WIDTHS = [960, 1280, 1920, 3840];
 function scaledSource(row: Row, needWidth: number): { url: string; key: string } | null {
   if (row.source !== 'wikimedia' || !/\/\d+px-/.test(row.thumb_url)) return null;
   const width = COMMONS_WIDTHS.find((x) => x >= needWidth);
@@ -75,7 +76,9 @@ export async function renderImage(row: Row, opts: { w?: number; h?: number; fmt?
   if (!existsSync(file)) {
     // A cover-crop to w×h needs a source at least this wide.
     const needWidth = Math.ceil(Math.max(w, h * row.ratio));
-    const original = await fetchOriginal(row, scaledSource(row, needWidth));
+    const scaled = scaledSource(row, needWidth);
+    // If the scaled copy is refused, fall back to the full original.
+    const original = await fetchOriginal(row, scaled).catch((e) => (scaled ? fetchOriginal(row) : Promise.reject(e)));
     const tmp = `${file}.${process.pid}.part`;
     // Step the quality down only if the result would be too big to send (serverless limit).
     for (const quality of format === 'webp' ? [82, 74, 66] : [92, 85, 78, 70]) {
